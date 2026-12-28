@@ -1,4 +1,4 @@
-name: Linux & PortMaster builds
+name: Linux arm64 & PortMaster
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ env:
   GODOT_VERSION: "4.8"
 
 jobs:
-  portmaster:
+  linux-arm64:
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -23,7 +23,8 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends zip
+          sudo apt-get install -y --no-install-recommends \
+            binutils binutils-aarch64-linux-gnu zip
 
       - name: 安装 Godot 与导出模板
         run: |
@@ -41,7 +42,7 @@ jobs:
       - name: 导入资源
         run: godot --headless --path . --import
 
-      - name: 导出 Linux arm64
+      - name: 导出 Linux arm64 并校验基线
         env:
           GODOT: godot
         run: ./tools/export_linux.sh arm64 --versioned
@@ -52,7 +53,7 @@ jobs:
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
         with:
-          name: portmaster-builds
+          name: linux-arm64-builds
           path: |
             build/TunShiTianDi2.zip
             build/TunShiTianDi2.zip.sha256
@@ -67,9 +68,10 @@ jobs:
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "$tag" \
-              --notes "Linux arm64 与通用 PortMaster 移植包"
+              --notes "Linux x86_64（AppImage / zip）、arm64 与通用 PortMaster 移植包" || true
+          fi
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
             build/TunShiTianDi2.zip build/TunShiTianDi2.zip.sha256 \
             build/TunShiTianDi2-HD2D-v*-Linux-arm64.zip \

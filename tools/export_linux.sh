@@ -25,6 +25,9 @@ done
 
 preset_for() { [ "$1" = "x86_64" ] && echo "Linux x86_64" || echo "Linux arm64"; }
 ext_for() { [ "$1" = "x86_64" ] && echo "x86_64" || echo "arm64"; }
+# glibc 下限由构建模板的 glibc 决定：x86_64 模板在 Ubuntu 22.04 容器里编（glibc 2.35），
+# arm64 用官方模板（2.34）。要支持更老的发行版，换更老的容器重编模板再覆盖这个值。
+glibc_for() { [ "$1" = "x86_64" ] && echo "${MAX_GLIBC_X86_64:-2.35}" || echo "${MAX_GLIBC_ARM64:-2.34}"; }
 
 for arch in "${ARCHES[@]}"; do
     preset="$(preset_for "$arch")"
@@ -51,6 +54,9 @@ cd "\$(dirname "\$0")" || exit 1
 exec ./TunShiTianDi2.$ext "\$@"
 EOF
     chmod +x "$launcher"
+
+    # 校验目标 CPU 基线，避免把 x86-64-v3/v4 或 ARMv8.1+ 指令带进发行包。
+    python3 "$ROOT/tools/check_linux_abi.py" "$binary" --arch "$arch" --max-glibc "$(glibc_for "$arch")"
 
     # 说明文档与许可随包分发，和 Windows 版保持一致；存档、截图和旧产物不进包。
     docs=(

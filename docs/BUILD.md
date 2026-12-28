@@ -91,17 +91,31 @@ python tools/build_windows.py --godot godot
 
 ## Linux 与掌机 PortMaster
 
-Linux 包与掌机移植包共用同一份资源。需要 Godot 4.8 标准版和同版本导出模板，`export_presets.cfg` 里已提供 `Linux x86_64` 与 `Linux arm64` 预设。
+Linux 包与掌机移植包共用同一份资源。需要 Godot 4.8 标准版和同版本导出模板，`export_presets.cfg` 里已提供 `Linux x86_64` 与 `Linux arm64` 预设。`arm64` 使用官方导出模板（要求 glibc 2.34 以上，面向 H700 等 ARMv8.0-A 掌机）；`x86_64` 使用自建的 SSE2 基线模板（要求 glibc 2.35 以上，不含 AVX/BMI/POPCNT/AES-NI，Haswell 之前的老 CPU 也能运行）。
 
 ```sh
 godot --headless --path . --import
+
+# arm64 与 PortMaster
 ./tools/export_linux.sh arm64 --versioned        # build/linux-arm64/ + 发行 zip
 ./tools/linux/ports/build_portmaster.sh          # build/TunShiTianDi2.zip + .sha256
+
+# x86_64 基线模板（只需首次重建，或用容器在 Ubuntu 22.04 里构建）
+./tools/build_linux_template.sh --install --container
+./tools/export_linux.sh x86_64 --versioned       # build/linux-x86_64/ + 发行 zip
+./tools/build_appimage.sh                        # build/TunShiTianDi2-HD2D-v*-Linux-x86_64.AppImage + .sha256
 ```
 
-PortMaster 包面向无 X 显示的掌机固件（muOS / Knulli / Batocera / ROCKNIX / ZyperOS 等），通过 PortMaster 的 WestonPack 0.2 运行库显示，移植脚本和运行时说明见 `tools/linux/ports/README.md`。`export_linux.sh` 不带参数时同时导出 x86_64 和 arm64；`--versioned` 会在 zip 名里加入工程版本号并生成 `.sha256`。
+`export_linux.sh` 每次导出都会用 `tools/check_linux_abi.py` 校验指令集和 glibc 下限，不通过就中断。`build_appimage.sh` 生成的 AppImage 默认沿用系统 XDG 数据目录（`~/.local/share/godot/app_userdata/...`）；在 AppImage 同目录放一个同名 `.portable` 空文件（如 `TunShiTianDi2-HD2D-v1.0.3-Linux-x86_64.AppImage.portable`）即可把存档和配置改存到旁边的 `data/` 与 `config/`。
 
-`.github/workflows/portmaster.yml` 在推送 `v*` tag 或手动触发时自动安装 Godot 4.8 与导出模板，导入资源，导出 arm64 包并打 PortMaster zip，产物上传到 Actions artifact，tag 触发时附加到对应的 GitHub Release。
+PortMaster 包面向无 X 显示的掌机固件（muOS / Knulli / Batocera / ROCKNIX / ZyperOS 等），通过 PortMaster 的 WestonPack 0.2 运行库显示，移植脚本和运行时说明见 `tools/linux/ports/README.md`。
+
+GitHub Actions 拆成两个工作流，都支持手动 `workflow_dispatch` 和推送 `v*` tag 触发：
+
+- `.github/workflows/linux-arm64.yml`：安装 Godot 4.8 与导出模板，导出 arm64 并打 PortMaster zip
+- `.github/workflows/linux-x86_64.yml`：缓存或重建 SSE2 基线模板，导出 x86_64 并打 AppImage
+
+产物上传到 Actions artifact，tag 触发时附加到对应的 GitHub Release。
 
 ## 文件校验
 
