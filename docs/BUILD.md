@@ -89,6 +89,20 @@ python tools/build_windows.py --godot godot
 
 签名材料保存在当前用户的 `.android/TunShiTianDi2/` 中，口令由 Windows DPAPI 保护。请单独安全备份密钥，确保有可恢复的口令。不要将密钥或解密后的口令提交到仓库。自行构建的 APK 使用自己的签名，不能直接覆盖安装其他签名的同包名应用。
 
+## Linux 与掌机 PortMaster
+
+Linux 包与掌机移植包共用同一份资源。需要 Godot 4.8 标准版和同版本导出模板，`export_presets.cfg` 里已提供 `Linux x86_64` 与 `Linux arm64` 预设。
+
+```sh
+godot --headless --path . --import
+./tools/export_linux.sh arm64 --versioned        # build/linux-arm64/ + 发行 zip
+./tools/linux/ports/build_portmaster.sh          # build/TunShiTianDi2.zip + .sha256
+```
+
+PortMaster 包面向无 X 显示的掌机固件（muOS / Knulli / Batocera / ROCKNIX / ZyperOS 等），通过 PortMaster 的 WestonPack 0.2 运行库显示，移植脚本和运行时说明见 `tools/linux/ports/README.md`。`export_linux.sh` 不带参数时同时导出 x86_64 和 arm64；`--versioned` 会在 zip 名里加入工程版本号并生成 `.sha256`。
+
+`.github/workflows/portmaster.yml` 在推送 `v*` tag 或手动触发时自动安装 Godot 4.8 与导出模板，导入资源，导出 arm64 包并打 PortMaster zip，产物上传到 Actions artifact，tag 触发时附加到对应的 GitHub Release。
+
 ## 文件校验
 
 发布页为每个安装包附有同名 `.sha256` 文件。Windows 可用 `Get-FileHash -Algorithm SHA256 文件名`，Linux 可在下载目录使用 `sha256sum -c 文件名.sha256`。核对结果与对应文件第一列的 64 位十六进制值。

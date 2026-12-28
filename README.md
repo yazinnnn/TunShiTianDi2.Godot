@@ -101,7 +101,7 @@ godot --path .
 
 游戏入口在 `game/launcher/`，主场景是 `game/main.tscn`。要找人物、地图、音乐或字库，直接在 Godot 文件系统中打开 `assets/`。剧情、对白、战斗表和地图索引都在 `data/`。
 
-日常检查和打包脚本放在 `tools/`。修改资源后如何验证、怎样导出 Windows 和安卓版本，见[构建与验证](docs/BUILD.md)。
+日常检查和打包脚本放在 `tools/`。修改资源后如何验证、怎样导出 Windows 和安卓版本，以及如何打 Linux 和掌机 PortMaster 移植包，见[构建与验证](docs/BUILD.md)。
 
 ## 反馈与许可
 

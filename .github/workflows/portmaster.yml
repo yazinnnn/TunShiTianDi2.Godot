@@ -1,0 +1,76 @@
+name: Linux & PortMaster builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  portmaster:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装宿主导出工具
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zip
+
+      - name: 安装 Godot 与导出模板
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o godot.zip "${base}/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo install -m 755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          curl -fsSL -o templates.tpz "${base}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates"
+          unzip -q -j templates.tpz "templates/linux_*" "templates/version.txt" -d "$templates"
+          godot --version
+
+      - name: 导入资源
+        run: godot --headless --path . --import
+
+      - name: 导出 Linux arm64
+        env:
+          GODOT: godot
+        run: ./tools/export_linux.sh arm64 --versioned
+
+      - name: 构建通用 PortMaster 移植包
+        run: ./tools/linux/ports/build_portmaster.sh
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: portmaster-builds
+          path: |
+            build/TunShiTianDi2.zip
+            build/TunShiTianDi2.zip.sha256
+            build/TunShiTianDi2-HD2D-v*-Linux-arm64.zip
+            build/TunShiTianDi2-HD2D-v*-Linux-arm64.zip.sha256
+          if-no-files-found: error
+
+      - name: 上传到 GitHub Release（tag）
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "$tag" \
+              --notes "Linux arm64 与通用 PortMaster 移植包"
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
+            build/TunShiTianDi2.zip build/TunShiTianDi2.zip.sha256 \
+            build/TunShiTianDi2-HD2D-v*-Linux-arm64.zip \
+            build/TunShiTianDi2-HD2D-v*-Linux-arm64.zip.sha256 --clobber
