@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="吞食天地 II · 诸葛孔明传"
-config/version="1.0.3"
+config/version="1.0.4"
 config/use_custom_user_dir.windows=true
 config/custom_user_dir_name.windows="Godot/app_userdata/诸葛孔明传 · 地图预览"
 run/main_scene="res://game/launcher/start.tscn"
@@ -16,7 +16,8 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
-window/size/borderless=true
+window/size/resizable=true
+window/size/borderless.mobile=true
 window/stretch/mode="disabled"
 window/handheld/orientation=4
 

@@ -3001,9 +3001,11 @@ func after_doctor():
 	):
 		stay(19, 22)
 	go(25, 29)
+	# $B788 姜维以普通队员加入。只有原军师是留守的孔明时才空出军师位。
+	var adviser: int = 0 if f.s.advisor == 8 else f.s.advisor
 	fight(96)
 	respond()
-	check(18 in f.s.order and not f.s.advisor, "Jiang Wei joins without adviser flag")
+	check(18 in f.s.order and f.s.advisor == adviser, "Jiang Wei joins without replacing the adviser")
 	advise(18)
 	go(7, 30)
 	go(25, 29)

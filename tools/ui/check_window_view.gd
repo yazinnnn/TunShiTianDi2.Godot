@@ -23,6 +23,13 @@ func check(ok: bool, what: String):
 		printerr("FAIL ", root.size, " ", what)
 
 
+func check_window_frame():
+	check(not root.borderless and not root.unresizable, "resizable desktop window")
+	if OS.has_feature("windows"):
+		var frame := root.get_size_with_decorations() - root.size
+		check(frame.x > 0 and frame.y > 0, "native Windows frame")
+
+
 func change_size(target: Vector2i, tag := "", relative := 1.):
 	var saved: Array = app.spots.duplicate()
 	if app.front.field.is_fullscreen():
@@ -32,7 +39,7 @@ func change_size(target: Vector2i, tag := "", relative := 1.):
 		await RenderingServer.frame_post_draw
 	var size := Vector2(target)
 	check(root.size == target and root.get_texture().get_size() == size, "native view")
-	check(root.borderless and root.get_size_with_decorations() == root.size, "no external frame")
+	check_window_frame()
 	check(app.spots == saved, "party changed on resize")
 	var stage = app.paper
 	var leader: Sprite2D = stage.actors[0] if app.tilted else app.party[0]
@@ -74,10 +81,9 @@ func run():
 			output = opt.trim_prefix("--output=")
 	if not output.is_empty():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))
-	check(
-		root.borderless and DisplayServer.window_get_flag(DisplayServer.WINDOW_FLAG_BORDERLESS),
-		"borderless by default"
-	)
+	# 等系统完成窗口初始定位后再调整客户区大小。
+	await RenderingServer.frame_post_draw
+	check_window_frame()
 	app = load("res://game/main.tscn").instantiate()
 	app.get_node("Music").settings_path = ""
 	root.add_child(app)
@@ -107,7 +113,7 @@ func run():
 	check(ui.mode == ui.Mode.COMMAND, "field menu")
 	await change_size(FULL, "menu")
 	check(ui.field.option(11)[1] == ("开启" if root.mode in [3, 4] else "关闭"), "detect fullscreen")
-	await change_size(HD, "menu")
+	await change_size(ODD, "menu")
 	ui.field.go("settings", "画面设置", [11], Callable())
 	ui.field.adjust(0, 1)
 	for i in 4:
@@ -116,9 +122,8 @@ func run():
 	ui.field.adjust(0, 1)
 	for i in 4:
 		await RenderingServer.frame_post_draw
-	check(
-		root.mode == Window.MODE_WINDOWED and root.borderless and root.size == HD, "restore borderless window"
-	)
+	check(root.mode == Window.MODE_WINDOWED and root.size == ODD, "restore custom window size")
+	check_window_frame()
 	ui.field.close()
 	for tilt in [true, false]:
 		app.tilted = tilt

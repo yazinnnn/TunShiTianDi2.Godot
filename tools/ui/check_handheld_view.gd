@@ -76,6 +76,13 @@ func render_at(dim: Vector2i, tag := ""):
 func check_desktop():
 	var base := Vector2i(1280, 720)
 	check(not Boot.desktop_bounds(base, Rect2i(0, 0, 1920, 1032)).has_area(), "regular desktop intact")
+	# 客户区刚好放下，但加上标题栏和边框后超出工作区。
+	var area := Rect2i(-1280, 16, 1280, 720)
+	var frame := Vector2i(16, 39)
+	var inset := Vector2i(8, 31)
+	var client: Rect2i = Boot.desktop_bounds(base, area, frame, inset)
+	check(client.position - inset == area.position and client.size + frame == area.size, "framed desktop")
+	check(not Boot.desktop_bounds(base, Rect2i(0, 0, 1296, 759), frame, inset).has_area(), "exact fit")
 	for dim: Vector2i in SIZES:
 		var work := Rect2i(Vector2i(-1024, 16), dim - Vector2i(0, 40))
 		var fit: Rect2i = Boot.desktop_bounds(base, work)

@@ -624,6 +624,20 @@ func flow():
 	# 邪马台村和圣山是两个场景。走过东西两个山口，再踩进 $F7DE 第27格。
 	go(58, 325)
 	check(c.code == "28" and not c.roster.carries(0x71), "village does not grant book")
+	# 正殿右侧跨到下一张分屏。走过接缝，在右墙前存读档，再从原门出殿。
+	go(39, 21)
+	check(c.code == "R53-18" and cell() == Vector2i(11, 13), "Yamatai hall entrance")
+	go(20, 8)
+	check(c.code == "R53-18" and cell() == Vector2i(20, 8), "Yamatai hall east floor")
+	if failures:
+		return
+	walk(Vector2i.RIGHT)
+	check(cell() == Vector2i(20, 8) and c.code == "R53-18", "Yamatai hall east wall")
+	record(5)
+	go(11, 14)
+	check(c.code == "28" and cell() == Vector2i(39, 21), "Yamatai hall return")
+	if failures:
+		return
 	app.backtrack()
 	go(73, 298)
 	check(c.code == "36", "west mountain gate")

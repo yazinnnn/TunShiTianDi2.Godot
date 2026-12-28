@@ -136,7 +136,8 @@ static func _progress(story, command: Array) -> Flow:
 			roster.deploy_lu()
 			field.update_walk()
 		"chen_return":
-			roster.return_from_xinye()
+			field.s.flags.chen_returned = true
+			roster.return_from_post(7)
 			field.update_walk()
 		"recall_lu":
 			roster.recall_lu()
@@ -637,11 +638,9 @@ static func _western_campaign(story, command: Array) -> Flow:
 					field.s.advisor = 0
 				field.update_walk()
 		"return_from_tianshui":
-			# $B7F8 → $8013，孔明满兵回到队尾。$8068 写普通队员位。
+			# $B7F8 → $8013，孔明归队时不自动担任军师。
 			field.s.flags.bo_done = true
-			roster.join(8)
-			field.army.replenish(8)
-			roster.sync_story()
+			roster.return_from_post(8)
 			field.update_walk()
 			host.bgm.celebrate()
 		"jiang_home":

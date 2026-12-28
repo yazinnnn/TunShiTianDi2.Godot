@@ -60,8 +60,7 @@ func _ready() -> void:
 	_initialize.call_deferred()
 
 
-# 无边框窗口没有标题栏可以拖回。只在默认窗口放不下时适配当前屏幕，
-# 保留玩家指定的窗口尺寸、全屏设置和其他显示器上的原有位置。
+# 只在默认窗口放不下时调整一次。按当前显示器的实际边框和标题栏预留空间。
 func _fit_windows_desktop() -> void:
 	if not OS.has_feature("windows") or "--resolution" in OS.get_cmdline_args():
 		return
@@ -69,14 +68,21 @@ func _fit_windows_desktop() -> void:
 	if window.mode != Window.MODE_WINDOWED:
 		return
 	var area := DisplayServer.screen_get_usable_rect(window.current_screen)
-	var target := desktop_bounds(window.size, area)
+	var frame := window.get_size_with_decorations() - window.size
+	var inset := window.position - window.get_position_with_decorations()
+	var target := desktop_bounds(window.size, area, frame, inset)
 	if not target.has_area():
 		return
 	window.size = target.size
 	window.position = target.position
 
 
-static func desktop_bounds(requested: Vector2i, area: Rect2i) -> Rect2i:
+static func desktop_bounds(
+	requested: Vector2i, area: Rect2i, frame := Vector2i.ZERO, inset := Vector2i.ZERO
+) -> Rect2i:
+	# Window.position 和 size 使用客户区坐标，工作区则要放得下整个窗口。
+	area.position += inset
+	area.size -= frame
 	if not area.has_area() or (requested.x <= area.size.x and requested.y <= area.size.y):
 		return Rect2i()
 	# 小屏用足可用高度，方屏无需裁成 720 高，竖屏最多取一个正方形。

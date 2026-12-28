@@ -4,7 +4,7 @@
 
 从徐州大殿出发，过五关、访卧龙、战赤壁，直到北伐中原。看完主线片尾，保存并读入通关档，还能在洛阳接下东征军令。
 
-**[Windows x64 下载](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/download/v1.0.3/TunShiTianDi2-HD2D-v1.0.3-Windows-x64.zip)**　｜　**[安卓 ARM64 下载](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/download/v1.0.3/TunShiTianDi2-HD2D-v1.0.3-Android.apk)**　｜　[版本说明和 SHA-256 校验文件](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/tag/v1.0.3)
+**[Windows x64 下载](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/download/v1.0.4/TunShiTianDi2-HD2D-v1.0.4-Windows-x64.zip)**　｜　**[安卓 ARM64 下载](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/download/v1.0.4/TunShiTianDi2-HD2D-v1.0.4-Android.apk)**　｜　[版本说明和 SHA-256 校验文件](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/tag/v1.0.4)
 
 [安装与存档](#安装与存档) · [操作和设置](#操作和设置) · [探索与战斗](#探索与战斗) · [运行源码](#运行源码) · [构建与验证](docs/BUILD.md) · [第一代](https://github.com/Quantum-Links/TunShiTianDi.Godot)
 
@@ -18,11 +18,14 @@
 
 | 平台 | 安装方法 |
 | --- | --- |
-| Windows 64 位 | 下载带 `Windows-x64` 的 ZIP，完整解压后运行 `吞食天地2诸葛孔明传-1.0.3.exe`。同名的 `.pck` 必须和程序放在一起。 |
+| Windows 64 位 | 下载带 `Windows-x64` 的 ZIP，完整解压后运行 `吞食天地2诸葛孔明传-1.0.4.exe`。同名的 `.pck` 必须和程序放在一起。 |
 | Android 7.0 及以上的 ARM64 设备 | 下载带 `Android` 的 APK，按系统提示安装，桌面名称为“诸葛孔明传”。正式版包名为 `com.quantumlinks.tunshitiandi2`，与“孔明传·验证”分开保存数据。 |
 
-游戏内版本显示为 **1.0.3**，对应 [v1.0.3 发布页](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/tag/v1.0.3)。直接游玩请选择上述安装包。发布页的 Source code 是开发工程。
+游戏内版本显示为 **1.0.4**，对应 [v1.0.4 发布页](https://github.com/Quantum-Links/TunShiTianDi2.Godot/releases/tag/v1.0.4)。直接游玩请选择上述安装包。发布页的 Source code 是开发工程。
 
+**1.0.4 更新**　修复了天水交接后编成所找不到姜维、满员招将挤走队员的问题，补全了邪马台村正殿右侧。Windows 窗口模式下可以拖动边框或四角调整大小。
+
+- 已经过了天水交接剧情的玩家，可以在编成所选「查看部将」找姜维。队伍已满时，先腾出一个位置，再选「编入队伍」。
 - 行军中可保存或读取进度，共 15 个存档位。覆盖已有记录时默认选中「取消」，向下选「确定」再按确认键即可覆盖。去役所记录时，先听取距离下一级所需的经验，再确认保存。
 - Windows 更新前先退出游戏。如果程序旁有 `fc2` 文件夹，请完整保留。默认用户目录为 `%APPDATA%\Godot\app_userdata\诸葛孔明传 · 地图预览\fc2`。
 - 安卓更新时请保留已安装的正式版并使用同签名的新版本覆盖安装。卸载或清除应用数据可能丢失存档。

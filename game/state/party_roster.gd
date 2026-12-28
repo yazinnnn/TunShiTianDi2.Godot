@@ -62,16 +62,15 @@ func enter_jingzhou():
 	arrange([1, 2, 3, 9, 12, 7, 11])
 
 
-func return_from_xinye():
-	# $B18C → $801B。陈登完成筑城后按空位归队，$8095 满员转编成所。
-	# 留守期间仍有原物品、装备和兵力记录，不能用普通 join 的重复招募分支直接跳过。
-	s.flags.chen_returned = true
-	if not s.members.has("7"):
-		join(7)
-	elif 7 in s.reserve and s.order.size() < Rules.limit(s):
-		s.reserve.erase(7)
-		s.order.append(7)
-	army.replenish(7)
+# 陈登筑城后复命、孔明造好连弩后归队，都沿用留守时的行装。
+# $801B / $8013 有空位才追加到队尾，满员时保留原来的编成所记录。
+func return_from_post(id: int):
+	if not s.members.has(str(id)):
+		join(id)
+	elif id in s.reserve and s.order.size() < Rules.limit(s) and not Rules.stationed(s, id):
+		s.reserve.erase(id)
+		s.order.append(id)
+	army.replenish(id)
 	sync_story()
 
 
@@ -244,7 +243,7 @@ func sync_story():
 		return
 	var required: Array = []
 	for id in s.order + s.reserve:
-		if id not in Rules.LU and Rules.locked(s, id) and not Rules.stationed(s, id):
+		if Rules.must_march(s, id):
 			required.append(id)
 	# 保留玩家队列，只将缺席的固定成员补进满队的可替换位置。
 	var next: Array = s.order.filter(func(id): return not Rules.stationed(s, id))
