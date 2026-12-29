@@ -14,9 +14,10 @@ var _audio := 0
 
 func _ready() -> void:
 	_host = get_parent()
-	# 低内存设备只预热音频和战斗特效，不后台预载全部地图和地图纹理。
+	# 低内存设备完全跳过预热（地图、地图纹理、音频、战斗特效都按需加载）。
 	if MemoryMode.low_memory():
 		_places.clear()
+		queue_free()
 		return
 	var record := _last_record()
 	var preferred := ""
