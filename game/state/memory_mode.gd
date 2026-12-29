@@ -27,4 +27,5 @@ static func low_memory() -> bool:
 				break
 	# 1.5GB 以下视为低内存设备（RG35XX-H 为 1GB）。
 	_cached = 1 if total_kb > 0 and total_kb < 1500000 else 0
+	print("MemoryMode low_memory=", _cached == 1, " MemTotal=", total_kb, "kB")
 	return _cached == 1
