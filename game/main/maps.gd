@@ -340,6 +340,8 @@ func _start_screen() -> void:
 
 
 func _show_title() -> void:
+	if MemoryMode.low_memory():
+		_set_world_visible(false)
 	get_window().title = front.field.chinese.window_title()
 	if _from_title:
 		front.change(front.Mode.MENU)
@@ -572,9 +574,17 @@ func append_world_return(code: String):
 		return
 
 
+func _set_world_visible(on: bool) -> void:
+	for node in [landscape, paper, air, depth, focus_input, map_shadows, fleet]:
+		if node != null and is_instance_valid(node):
+			node.visible = on
+
+
 func open_map(
 	map_index: int, keep_trail := false, priority := -1, keep_music := false, redraw := false
 ) -> void:
+	if MemoryMode.low_memory():
+		_set_world_visible(true)
 	front.pending_field_key = 0
 	if !keep_trail and !redraw:
 		history.clear()
