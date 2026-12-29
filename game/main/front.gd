@@ -17,6 +17,7 @@ enum Mode {
 	FIELD, TITLE, MENU, BOOK, TALK, COMMAND, SAIL, APPROACH, ATTRACT, PROLOGUE, ENCOUNTER, SIEGE, ENDING
 }
 const Ending = preload("res://game/story/ending.gd")
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 var ending: Ending
 var wu := preload("res://game/wu/wu_runtime.gd").new()
 var shade := ColorRect.new()
@@ -307,6 +308,7 @@ func resume_game():
 
 
 func xuzhou():
+	MemoryMode.log_memory("P:xuzhou")
 	host.noclip = false
 	host.layer_view = 0
 	# 开局落在大殿。直接建立两级回程，免去在同一帧装入又销毁徐州城。
@@ -314,6 +316,7 @@ func xuzhou():
 	host.append_world_return("02")
 	host.history.append([host.by_code["02"], Vector2(10, 14) * 16 + Vector2(8, 8), Vector2.DOWN])
 	host.open_map(host.by_code["0D"], true)
+	MemoryMode.log_memory("P:xuzhou_after_open_map")
 	host.pos = Vector2(7, 6) * 16 + Vector2(8, 8)
 	host.form_up(Vector2.UP)
 	host.gate_delay = .14
@@ -358,6 +361,7 @@ func visit(id: int, alternate: bool):
 
 
 func talk():
+	MemoryMode.log_memory("P:talk")
 	talking = host.people.begin(host)
 	if campaign.talk(talking):
 		return

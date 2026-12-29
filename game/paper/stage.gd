@@ -191,6 +191,7 @@ func load_area(host: Node2D, entry: Dictionary, art: Dictionary, visual: Image):
 	backdrop.material = room_ground if city.indoor else open_ground
 	walls = WallSet.new()
 	walls.build(self, city)
+	MemoryMode.log_memory("P:stage after_walls %s" % entry.code)
 	var mat: ShaderMaterial = backdrop.material
 	if host.mobile_world and not city.indoor:
 		var original: Image = library.images.tags(art.key)
@@ -220,6 +221,7 @@ func load_area(host: Node2D, entry: Dictionary, art: Dictionary, visual: Image):
 	plan.material.set_shader_parameter("terraced", city.platforms)
 	terrain.render_target_update_mode = SubViewport.UPDATE_ONCE
 	MemoryMode.log_memory("stage_after_plan %s" % entry.code)
+	MemoryMode.log_memory("P:stage after_plan_done %s" % entry.code)
 	mat.set_shader_parameter("plan_grid", terrain.get_texture())
 	mat.set_shader_parameter("slope_map", textures.texture(city.slopes))
 	mat.set_shader_parameter("world_slopes", city.kind == 0 and city.slopes != null)

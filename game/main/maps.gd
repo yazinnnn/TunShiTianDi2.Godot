@@ -583,6 +583,7 @@ func _set_world_visible(on: bool) -> void:
 func open_map(
 	map_index: int, keep_trail := false, priority := -1, keep_music := false, redraw := false
 ) -> void:
+	MemoryMode.log_memory("P:open_map %d" % map_index)
 	if MemoryMode.low_memory():
 		_set_world_visible(true)
 	front.pending_field_key = 0
@@ -612,11 +613,15 @@ func open_map(
 			)
 		)
 		bgm.enter_map(int(art.bank), entry.code == "0C", keep_music)
+	MemoryMode.log_memory("P:open_map before_layers %s" % entry.code)
 	_load_map_layers(entry, art)
+	MemoryMode.log_memory("P:open_map after_layers %s" % entry.code)
 	# 宝箱或剧情页改变时只重建画面，保留队伍、居民与正在播放的音乐。
 	if not redraw:
 		_place_at_entrance(entry, keep_trail, priority)
+	MemoryMode.log_memory("P:open_map after_entrance %s" % entry.code)
 	refresh()
+	MemoryMode.log_memory("P:open_map after_refresh %s" % entry.code)
 
 
 func _map_art(entry: Dictionary) -> Dictionary:
@@ -635,6 +640,7 @@ func _map_art(entry: Dictionary) -> Dictionary:
 
 
 func _load_map_layers(entry: Dictionary, art: Dictionary) -> void:
+	MemoryMode.log_memory("P:layers start %s" % entry.code)
 	# 通行格和显示格可共用图像。先还原通行格上的事件和宝箱，再取显示层。
 	grid = map_library.images.image(entry.grid).duplicate()
 	story_pages.apply_to(grid, entry.key, story_mask)
@@ -656,7 +662,9 @@ func _load_map_layers(entry: Dictionary, art: Dictionary) -> void:
 	wall_fire_mask = tomb.append_lights(entry.code, fires)
 	mat.set_shader_parameter("wall_fire_mask", wall_fire_mask)
 	fire_positions = fires.duplicate()
+	MemoryMode.log_memory("P:layers before_tiles %s" % entry.code)
 	var tiles := map_library.tile_set(entry, art)
+	MemoryMode.log_memory("P:layers after_tiles %s" % entry.code)
 	var layer_image := tiles.mask
 	mat.set_shader_parameter("layers", map_library.textures.texture(layer_image))
 	_bind_map_edges(entry, art)
@@ -675,11 +683,15 @@ func _load_map_layers(entry: Dictionary, art: Dictionary) -> void:
 		interior_lights.collect(grid, int(art.bank), court_view)
 	layer_masks = layer_image
 	var map_grid := ImageTexture.create_from_image(visual_grid)
+	MemoryMode.log_memory("P:layers after_map_grid %s" % entry.code)
 	mat.set_shader_parameter("grid", map_grid)
 	air.select_map(entry, map_grid, fire_positions, wall_fire_mask)
 	room_focus.set_shader_parameter("grid", map_grid)
+	MemoryMode.log_memory("P:layers before_bind_tiles %s" % entry.code)
 	_bind_tile_textures(entry, art, tiles)
+	MemoryMode.log_memory("P:layers after_bind_tiles %s" % entry.code)
 	map_shadows.set_map(mat)
+	MemoryMode.log_memory("P:layers end %s" % entry.code)
 
 
 func _bind_map_edges(entry: Dictionary, art: Dictionary) -> void:
@@ -876,8 +888,10 @@ func _update_camera(anchor: Vector2, view_size: Vector2, scale_factor: float, fo
 
 func _ensure_layout(entry: Dictionary) -> void:
 	if paper.key != entry.code:
+		MemoryMode.log_memory("P:ensure_layout %s" % entry.code)
 		var terrain: Dictionary = entry.merged({"slope_key": "00_isle"}) if island_view else entry
 		paper.load_area(self, terrain, display_art, visual_grid)
+		MemoryMode.log_memory("P:ensure_layout_done %s" % entry.code)
 	air.bind_layout(paper.city)
 
 
