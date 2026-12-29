@@ -1,4 +1,5 @@
 extends RefCounted
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 ## 剧情状态只随军队存入十五个存档位。对话、选择、战斗、渡船期间不开放存档。
 ## 各章负责生成指令。这里管理队伍、剧情阶段与场景之间的衔接。
 const Progress = preload("res://game/story/story_progress.gd")
@@ -66,6 +67,7 @@ func setup(front):
 
 
 func new_game():
+	MemoryMode.log_memory("P:campaign.new_game")
 	actions.clear()
 	dialogue = false
 	celebrate_on_last_page = false
@@ -78,9 +80,12 @@ func new_game():
 	host.manual_zoom = false
 	host.paper.reset_camera()
 	host.people.alternate_id = -1
+	MemoryMode.log_memory("P:campaign.before_update_walk")
 	field.update_walk()
+	MemoryMode.log_memory("P:campaign.before_xuzhou")
 	ui.xuzhou()
 	ui.change(ui.Mode.FIELD)
+	MemoryMode.log_memory("P:campaign.end")
 
 
 func sync_march_music() -> void:

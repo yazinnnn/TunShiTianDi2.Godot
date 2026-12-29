@@ -1,4 +1,5 @@
 extends SubViewport
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 ## 可见范围的地形投影。格子和太阳方向不变时复用缓冲，人物脚影和火光仍逐帧更新。
 const STRIDE := 32
 const BORDER := STRIDE / 2 + 8
@@ -88,6 +89,8 @@ func sync_view(land: ShaderMaterial, focus: Vector2, extent: Vector2, lens: Vect
 
 
 func sync_bounds(land: ShaderMaterial, focus: Vector2, bounds: Vector2, projected_grid: Texture2D = null):
+	if bounds.x > 4000 or bounds.y > 4000 or bounds.x < 0 or bounds.y < 0:
+		MemoryMode.log_memory("P:shadows bounds=%s size=%s" % [str(bounds), str(size)])
 	# 立体石台已经单独投影，只让台上的宝箱等物件在台面落影。切回俯视时恢复原始格网。
 	var source := projected_grid if projected_grid else original_grid
 	if source != cast.get_shader_parameter("grid"):

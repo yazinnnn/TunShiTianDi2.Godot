@@ -1,6 +1,7 @@
 extends "res://game/title/menu.gd"
 ## 标题下的主菜单、待机列传和开场。所有输入已由行军菜单的按键表转换。
 const Roll = preload("res://game/title/officer_roll.gd")
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 const Fade = preload("res://game/rendering/screen_fade.gd")
 # 主菜单沿用原卡的待机时长。
 const IDLE_TICKS := 1750.
@@ -48,10 +49,13 @@ func start_game():
 
 
 func finish_opening() -> void:
+	MemoryMode.log_memory("P:finish_opening")
 	ui.campaign.new_game()
+	MemoryMode.log_memory("P:after_new_game")
 	if ui.confirm_held():
 		ui.dialogue_hold.inherit_press(opening.hold)
 	ui.talk()
+	MemoryMode.log_memory("P:after_talk")
 
 
 func finish_roll():
