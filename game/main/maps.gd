@@ -186,11 +186,6 @@ func _ready() -> void:
 			pass
 	if MemoryMode.low_memory():
 		MemoryMode.log_memory("maps_ready")
-		var mem_timer := Timer.new()
-		mem_timer.wait_time = 2.0
-		mem_timer.autostart = true
-		mem_timer.timeout.connect(func(): MemoryMode.log_memory("game_tick mode=%d" % front.mode))
-		add_child(mem_timer)
 
 
 func prepare_next() -> bool:
@@ -1088,7 +1083,16 @@ func animate_dialogue(dt: float):
 	refresh()
 
 
+var _mem_elapsed := 0.0
+
+
 func _process(dt):
+	if MemoryMode.low_memory():
+		_mem_elapsed += dt
+		if _mem_elapsed >= 2.0:
+			_mem_elapsed = 0.0
+			MemoryMode.log_memory("proc mode=%d grid=%s frames=%d bgm=%s" % [
+				front.mode, str(grid != null), Engine.get_frames_drawn(), str(bgm.playing)])
 	if grid and front.mode in [front.Mode.FIELD, front.Mode.TALK, front.Mode.COMMAND]:
 		front.field.count_time(dt)
 	if front.busy():
