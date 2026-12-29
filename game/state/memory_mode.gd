@@ -28,3 +28,32 @@ static func low_memory() -> bool:
 	# 1.5GB 以下视为低内存设备（RG35XX-H 为 1GB）。
 	_cached = 1 if total_kb > 0 and total_kb < 1500000 else 0
 	return _cached == 1
+
+
+static func log_memory(tag: String) -> void:
+	var file := FileAccess.open("user://mem.log", FileAccess.READ_WRITE)
+	if file == null:
+		file = FileAccess.open("user://mem.log", FileAccess.WRITE)
+	else:
+		file.seek_end()
+	if file == null:
+		return
+	var rss := "-"
+	var swap := "-"
+	var status := FileAccess.open("/proc/%d/status" % OS.get_process_id(), FileAccess.READ)
+	if status != null:
+		while not status.eof_reached():
+			var line := status.get_line()
+			if line.begins_with("VmRSS:"):
+				rss = line.strip_edges()
+			elif line.begins_with("VmSwap:"):
+				swap = line.strip_edges()
+	file.store_line("%s %s static=%d peak=%d tex=%d vid=%d objs=%d %s %s" % [
+		Time.get_time_string_from_system(), tag,
+		Performance.get_monitor(Performance.MEMORY_STATIC),
+		Performance.get_monitor(Performance.MEMORY_STATIC_MAX),
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+		Performance.get_monitor(Performance.OBJECT_COUNT),
+		rss, swap,
+	])

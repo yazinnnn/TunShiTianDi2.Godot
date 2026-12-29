@@ -136,6 +136,13 @@ func _initialize() -> void:
 	if not MemoryMode.low_memory():
 		_warmup = load("res://game/rendering/field_warmup.gd").new()
 		add_child(_warmup)
+	else:
+		MemoryMode.log_memory("title_init")
+		var timer := Timer.new()
+		timer.wait_time = 5.0
+		timer.autostart = true
+		timer.timeout.connect(func(): MemoryMode.log_memory("title_tick"))
+		add_child(timer)
 
 
 # 后台只读取资源。主线程收回结果后再实例化场景、连接音乐和输入。
@@ -327,6 +334,7 @@ func _process(dt: float) -> void:
 func _enter_game() -> void:
 	# 同帧移交，不重放落剑、音乐或玩家刚才的操作。
 	_attached = true
+	MemoryMode.log_memory("enter_game")
 	var game = _game
 	var tree := get_tree()
 	game.activate_title()
