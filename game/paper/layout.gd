@@ -1,4 +1,5 @@
 extends RefCounted
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 ## 原始 grid 只读。floor_grid 负责补地，立面按素材库中的脚线合并。
 const UNIT := 16
 const MASK := 16
@@ -1198,9 +1199,11 @@ func build(
 	if rows.is_empty():
 		rows = layer_heights(layers)
 	_index_animated_tiles()
+	MemoryMode.log_memory("layout build pre_floor %s" % entry.key)
 	_prepare_floor(art)
 	_collect_scenery(entry, art, images)
 	_finish_images(images)
+	MemoryMode.log_memory("layout build post_scenery %s" % entry.key)
 	if standalone:
 		upload()
 

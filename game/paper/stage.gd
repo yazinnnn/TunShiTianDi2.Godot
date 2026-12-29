@@ -47,6 +47,7 @@ const SOLIDS := {
 }
 const WALL_RISE := 1.5
 # 大殿在普通墙内还有 0.76 格王座高台。四周墙顶同高，上方给屏风整幅原画留出空间。
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 const HALL_RISE := 2.04
 const DAIS := .76
 # 双层民居用两行木梯连通上下层。二层以上保留完整一层的净墙高。
@@ -178,7 +179,9 @@ func load_area(host: Node2D, entry: Dictionary, art: Dictionary, visual: Image):
 			wall.free()
 	interior_lights = host.interior_lights
 	var library = host.map_library
+	MemoryMode.log_memory("stage_before_layout %s" % entry.code)
 	city = library.layout_for(entry, art, host.grid, visual, host.shop_signs)
+	MemoryMode.log_memory("stage_after_layout %s" % entry.code)
 	var textures = library.textures
 	# 分开编译室内外材质，让室外渲染完全绕过室内灯组与软影取样。
 	if host.mobile_world and not city.indoor:
@@ -216,6 +219,7 @@ func load_area(host: Node2D, entry: Dictionary, art: Dictionary, visual: Image):
 	plan.material.set_shader_parameter("city", city.kind == 1)
 	plan.material.set_shader_parameter("terraced", city.platforms)
 	terrain.render_target_update_mode = SubViewport.UPDATE_ONCE
+	MemoryMode.log_memory("stage_after_plan %s" % entry.code)
 	mat.set_shader_parameter("plan_grid", terrain.get_texture())
 	mat.set_shader_parameter("slope_map", textures.texture(city.slopes))
 	mat.set_shader_parameter("world_slopes", city.kind == 0 and city.slopes != null)
