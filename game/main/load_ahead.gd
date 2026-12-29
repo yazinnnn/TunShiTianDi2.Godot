@@ -64,6 +64,10 @@ func _process(_delta):
 		_host.bgm.song(MUSIC[song])
 		_audio += 1
 		return
+	if MemoryMode.low_memory():
+		# 低内存设备也不预载战斗特效和攻击图集，留到进入战斗时按需加载。
+		_finish_when_ready()
+		return
 	if _images.is_empty():
 		if _places.is_empty():
 			_prepare_battle(ui.battlefield)

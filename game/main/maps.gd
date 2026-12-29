@@ -29,6 +29,7 @@ var boards: Array[Sprite2D] = []
 var board_feet: Array[Vector2] = []
 var capture_time := -1.
 const MapLibrary = preload("res://game/world/map_library.gd")
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 var game_data := preload("res://game/state/game_data.gd").new()
 const AUDIT_TOOL := "res://tools/support/map_audit.gd"
 const MapView = preload("res://game/world/map_view.gd")
@@ -341,7 +342,7 @@ func _show_title() -> void:
 	else:
 		front.title()
 		_preload_maps()
-	if not _from_title and DisplayServer.get_name() != "headless":
+	if not _from_title and DisplayServer.get_name() != "headless" and not MemoryMode.low_memory():
 		var warmup := FieldWarmup.new()
 		add_child(warmup)
 		warmup.follow(front)

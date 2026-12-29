@@ -2,6 +2,7 @@ extends "res://game/title/menu.gd"
 ## 标题只用原画、字库、输入和声音。主场景在后台读取，完成前也能操作菜单、观看序章。
 const GAME := "res://game/main.tscn"
 const GameData = preload("res://game/state/game_data.gd")
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 const Title = preload("res://game/title/title_art.gd")
 const Layout = preload("res://game/ui/view_layout.gd")
 const Fade = preload("res://game/rendering/screen_fade.gd")
@@ -132,8 +133,9 @@ func _initialize() -> void:
 	set_rows(Paths.has_saves(Paths.records()))
 	petals.hide()
 	_setup_input()
-	_warmup = load("res://game/rendering/field_warmup.gd").new()
-	add_child(_warmup)
+	if not MemoryMode.low_memory():
+		_warmup = load("res://game/rendering/field_warmup.gd").new()
+		add_child(_warmup)
 
 
 # 后台只读取资源。主线程收回结果后再实例化场景、连接音乐和输入。
@@ -276,7 +278,8 @@ func _process(dt: float) -> void:
 	var reveal := phase == Phase.INTRO and art.ticks < Title.DRAW_TICK
 	if _publisher:
 		reveal = _publisher_ticks >= PUBLISHER_FULL and _publisher_ticks < PUBLISHER_DIM
-	_warmup.prepare_start(_config.get_value("ui", "tilted", true), reveal, loading, phase == Phase.PROLOGUE)
+	if _warmup:
+		_warmup.prepare_start(_config.get_value("ui", "tilted", true), reveal, loading, phase == Phase.PROLOGUE)
 	if _publisher:
 		var before := _publisher_ticks
 		_publisher_ticks += dt * 60.
@@ -303,7 +306,7 @@ func _process(dt: float) -> void:
 		opening.advance(dt, DialogueHold.pressed(touch, _keys, _pad))
 	queue_redraw()
 	if _game:
-		if loading and _game.mobile_world:
+		if loading and _game.mobile_world and _warmup:
 			_warmup.prepare_record(_game.front.field)
 		if _game.prepare_next():
 			_enter_game()
@@ -329,8 +332,9 @@ func _enter_game() -> void:
 	game.activate_title()
 	tree.current_scene = game
 	var ui = game.front
-	_warmup.reparent(game, false)
-	_warmup.follow(ui)
+	if _warmup:
+		_warmup.reparent(game, false)
+		_warmup.follow(ui)
 	var menu = ui.title_screen
 	if phase == Phase.PROLOGUE:
 		ui.change(ui.Mode.PROLOGUE)
