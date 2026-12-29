@@ -25,8 +25,11 @@ var sample_step := Vector2.ONE
 var _source_pitch := 0.
 
 
+const MemoryMode = preload("res://game/state/memory_mode.gd")
+
+
 static func enabled() -> bool:
-	return preload("res://game/ui/touch_layout.gd").phone_view()
+	return preload("res://game/ui/touch_layout.gd").phone_view() or MemoryMode.low_memory()
 
 
 # Windows 的 ANGLE 路径只有 16 个片元纹理单元。俯视图沿用同一套分区材质，
