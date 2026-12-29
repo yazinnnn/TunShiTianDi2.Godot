@@ -975,6 +975,7 @@ func begin_lighting(host: Node2D, frame: int):
 
 
 func draw_view(host: Node2D, size: Vector2, frame: int):
+	MemoryMode.log_memory("P:draw_view start")
 	begin_lighting(host, frame)
 	# 输入仍用 FC 像素。每人独立查所在踏面，移动时不把队尾抬到队长的高度。
 	facing = host.facing
@@ -1035,10 +1036,12 @@ func draw_view(host: Node2D, size: Vector2, frame: int):
 			if bed.size == Vector2(2, 1):
 				occupied_beds[Vector2i(bed.position)] = true
 	walls.display(self, size)
+	MemoryMode.log_memory("P:draw_view after_walls")
 	draw_objects(size, occupied_beds)
 	wildfire.display(self, size)
 	finish_view(host, size, ground, finish.material)
 	finish.visible = light or hdr or (depth_effects and dof)
+	MemoryMode.log_memory("P:draw_view end")
 
 
 # 两种投影只传不同的镜头参数。日照、灯位、倒影、曝光与色调映射共用。

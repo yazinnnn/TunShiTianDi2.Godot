@@ -814,7 +814,9 @@ func refresh() -> void:
 			actor.hide()
 		for board in boards:
 			board.hide()
+		MemoryMode.log_memory("P:refresh before_draw_view")
 		paper.draw_view(self, size, phase)
+		MemoryMode.log_memory("P:refresh after_draw_view")
 		air.update_view(size, paper.zoom / 16., paper.eye * 16., capture_time, lit, paper)
 		focus_input.visible = air.visible
 	else:
@@ -828,6 +830,7 @@ func refresh() -> void:
 	_draw_story_objects(entry.code, use_stage, anchor - focus * scale_factor, scale_factor)
 	people.draw(self, size, use_stage)
 	_update_caption(entry, hdr, lit)
+	MemoryMode.log_memory("P:refresh end")
 
 
 func _select_view(entry: Dictionary, phase: int, lit: bool, use_stage: bool) -> void:
