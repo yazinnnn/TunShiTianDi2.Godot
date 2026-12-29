@@ -109,7 +109,9 @@ func _initialize() -> void:
 	await RenderingServer.frame_post_draw
 	await get_tree().process_frame
 	_prefs = Paths.preference("fc2_menu.cfg")
-	_reader.start(_load_game.bind(_data))
+	# 低内存模式：标题界面不加载主场景和数据，等玩家真正进入游戏时再按需加载。
+	if not MemoryMode.low_memory():
+		_reader.start(_load_game.bind(_data))
 	if FileAccess.file_exists(_prefs):
 		_config.load(_prefs)
 	var chinese := preload("res://game/ui/chinese.gd").new()
@@ -235,6 +237,12 @@ func _handle(event: InputEvent) -> void:
 	queue_redraw()
 
 
+func _begin_load_game() -> void:
+	if MemoryMode.low_memory() and not _reader.is_started() and _game == null:
+		MemoryMode.log_memory("load_game_start")
+		_reader.start(_load_game.bind(_data))
+
+
 func _choose(action: Action) -> void:
 	match action:
 		Action.MOVE:
@@ -247,6 +255,7 @@ func _choose(action: Action) -> void:
 			art.start()
 		Action.SELECT:
 			sfx.play(Effects.CONFIRM)
+			_begin_load_game()
 			if rows[cursor] == "开始游戏":
 				petals.hide()
 				phase = Phase.PROLOGUE
@@ -257,8 +266,10 @@ func _choose(action: Action) -> void:
 				_pending = action
 		Action.LOAD:
 			cursor = rows.find("读取记录")
+			_begin_load_game()
 			_pending = action
 		Action.BOOK:
+			_begin_load_game()
 			_pending = action
 
 
@@ -319,6 +330,8 @@ func _process(dt: float) -> void:
 			_enter_game()
 		return
 	if _reader.is_alive():
+		return
+	if MemoryMode.low_memory() and not _reader.is_started():
 		return
 	var scene: PackedScene = _reader.wait_to_finish() if _reader.is_started() else _load_game(_data)
 	if scene == null:
