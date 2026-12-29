@@ -184,6 +184,13 @@ func _ready() -> void:
 	if not _from_title:
 		while not prepare_next():
 			pass
+	if MemoryMode.low_memory():
+		MemoryMode.log_memory("maps_ready")
+		var mem_timer := Timer.new()
+		mem_timer.wait_time = 2.0
+		mem_timer.autostart = true
+		mem_timer.timeout.connect(func(): MemoryMode.log_memory("game_tick mode=%d" % front.mode))
+		add_child(mem_timer)
 
 
 func prepare_next() -> bool:
