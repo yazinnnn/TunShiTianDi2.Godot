@@ -12,7 +12,10 @@ const Layout = preload("res://game/paper/layout.gd")
 const FIRST := ["0D", "02", "00", "0B", "03", "0C", "09", "12"]
 const WORKERS := 3
 const RESIDENT_AREAS := 8
+const RESIDENT_AREAS_LOW := 3
+const AREA_LIMIT_LOW := 6
 const PackedSurface = preload("res://game/paper/packed_surface.gd")
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 
 var maps: Array
 var by_code := {}
@@ -33,6 +36,7 @@ var _saved_world: Area
 var _pending := 0
 var _ready_count := 0
 var _preparing := {}
+var _low_memory := MemoryMode.low_memory()
 var hits := 0
 var misses := 0
 
@@ -101,6 +105,9 @@ func _init(data := GameData.new(), source = null):
 
 
 func start(preferred := "", world_changes: Array = []) -> void:
+	# 低内存设备不预载全部地图，进入地图时由 layout_for 按需构建。
+	if _low_memory:
+		return
 	if not _threads.is_empty():
 		prioritize(preferred)
 		return
@@ -231,6 +238,7 @@ func _store(key: String, area: Area):
 	if not _areas.has(key):
 		_areas[key] = area
 	_mutex.unlock()
+	_trim_areas()
 
 
 func _animation(art: Dictionary) -> Image:
@@ -308,6 +316,7 @@ func layout_for(entry: Dictionary, art: Dictionary, raw: Image, visual: Image, s
 		_saved_world = null
 	_mutex.unlock()
 	_activate(area)
+	_trim_areas()
 	return area.layout
 
 
@@ -331,10 +340,37 @@ func _find_layout(key: String, tiles: Art, raw: Image, visual: Image, signs: Dic
 func _activate(area: Area):
 	_resident.erase(area)
 	_resident.append(area)
-	if _resident.size() > RESIDENT_AREAS:
+	var limit := RESIDENT_AREAS_LOW if _low_memory else RESIDENT_AREAS
+	if _resident.size() > limit:
 		var old: Area = _resident.pop_front()
 		old.park(textures)
 	area.activate(textures)
+
+
+# 低内存设备只保留最近几张地图布局，避免长时间游戏后 _areas 无限增长。
+func _trim_areas() -> void:
+	if not _low_memory:
+		return
+	_mutex.lock()
+	if _areas.size() <= AREA_LIMIT_LOW:
+		_mutex.unlock()
+		return
+	var removable: Array[String] = []
+	for key in _areas.keys():
+		if _areas.size() - removable.size() <= AREA_LIMIT_LOW:
+			break
+		var area: Area = _areas[key]
+		if area == _saved_world or _resident.has(area):
+			continue
+		removable.append(key)
+	_mutex.unlock()
+	for key in removable:
+		_mutex.lock()
+		var area: Area = _areas.get(key)
+		_areas.erase(key)
+		_mutex.unlock()
+		if area != null:
+			area.park(textures)
 
 
 # 只从已经发布的布局提取纹理。后台仍在准备时返回空列表，不在标题界面等待。

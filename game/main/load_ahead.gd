@@ -1,6 +1,7 @@
 extends Node
 ## 标题和开场对白期间分帧预热音频、地图和战斗特效。战场背景随主场景异步加载。
 const Records = preload("res://game/state/records.gd")
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 const UPLOAD_BUDGET_US := 1400
 const CUES := [0x3c, 0x1a, 0x2c, 0x29, 0x2b]
 const MUSIC := [0, 0x0e, 0x0b, 7, 1, 0x12, 3, 0x16, 0x0a]
@@ -13,6 +14,10 @@ var _audio := 0
 
 func _ready() -> void:
 	_host = get_parent()
+	# 低内存设备只预热音频和战斗特效，不后台预载全部地图和地图纹理。
+	if MemoryMode.low_memory():
+		_places.clear()
+		return
 	var record := _last_record()
 	var preferred := ""
 	var changes: Array = []

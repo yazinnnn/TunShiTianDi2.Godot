@@ -2,7 +2,10 @@ extends RefCounted
 ## 大图的显存缓存。以不可变 Image 为键，重复访问提升优先级，超预算先释放最久未用的一项。
 ## 活动材质仍持有自己的引用。会被宝箱和剧情修改的格网纹理不进入此表。
 
+const MemoryMode = preload("res://game/state/memory_mode.gd")
 const BUDGET := 128 * 1024 * 1024
+const LOW_BUDGET := 32 * 1024 * 1024
+var budget := LOW_BUDGET if MemoryMode.low_memory() else BUDGET
 var _recent: Dictionary[Image, ImageTexture] = {}
 var bytes := 0
 
@@ -21,12 +24,12 @@ func texture(image: Image) -> ImageTexture:
 		_recent[image] = existing
 		return existing
 	var size := image.get_data_size()
-	while bytes + size > BUDGET and not _recent.is_empty():
+	while bytes + size > budget and not _recent.is_empty():
 		var oldest: Image = _recent.keys().front()
 		bytes -= oldest.get_data_size()
 		_recent.erase(oldest)
 	var result := ImageTexture.create_from_image(image)
-	if size <= BUDGET:
+	if size <= budget:
 		_recent[image] = result
 		bytes += size
 	return result
