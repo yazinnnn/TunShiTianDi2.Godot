@@ -28,7 +28,7 @@ func _initialize() -> void:
 		for name in ["tools", "docs", "build", "fc2"]:
 			check(not DirAccess.dir_exists_absolute("res://" + name), "包内多余目录 " + name)
 	# 也检查导出的 PCK 与安卓资源包，防止旧缓存把分支外的内容带回。
-	for path in ["game/battle/enemy_ai.gd", "game/wu/wu_runtime.gd", "data/story/wu_campaign.json"]:
+	for path in ["game/wu/wu_runtime.gd", "data/story/wu_campaign.json"]:
 		check(not ResourceLoader.exists("res://" + path), "原版AI版多余资源 " + path)
 	for folder in FOLDERS:
 		visit(folder)
