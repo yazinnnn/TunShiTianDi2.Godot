@@ -90,6 +90,8 @@ var listening := -1
 var device := 0
 var encounters := true
 var fast_march := false
+## 敌军决策：关闭时为 FC 原版指令，开启时为评分式强化 AI。
+var enhanced_ai := false
 ## 两种战利品独立结算，掉落不受影响。
 const MULTS := Options.MULTIPLIERS
 var xp_mult := 1
@@ -165,6 +167,9 @@ func _apply_prefs(cfg: ConfigFile):
 	encounters = cfg.get_value("ui", "encounters", true)
 	var march_pref = cfg.get_value("ui", "fast_march", false)
 	fast_march = march_pref is bool and march_pref
+	var ai_pref = cfg.get_value("ui", "enhanced_ai", false)
+	enhanced_ai = ai_pref is bool and ai_pref
+	fight.enhanced_ai = enhanced_ai
 	host.paper.set_outline(cfg.get_value("ui", "outline", true))
 	host.paper.dof = cfg.get_value("ui", "dof", true)
 	crt.load_preferences(cfg)
@@ -1116,6 +1121,7 @@ func preference_config() -> ConfigFile:
 		"language": chinese.language,
 		"encounters": encounters,
 		"fast_march": fast_march,
+		"enhanced_ai": enhanced_ai,
 		"xp_mult": xp_mult,
 		"gold_mult": gold_mult,
 		"keyboard": mapping.duplicate(),

@@ -23,6 +23,7 @@ enum Option {
 	LANGUAGE = 20,
 	TOUCH_LAYOUT = 21,
 	FAST_MARCH = 22,
+	ENEMY_AI = 23,
 }
 enum TouchStyle { HIDDEN, DISC, CROSS }
 const TOUCH_LABELS := ["隐藏", "圆盘", "十字键"]
@@ -47,7 +48,9 @@ const DISPLAY := [
 	Option.SWAP_TOUCH,
 	Option.TOUCH_LAYOUT,
 ]
-const GAMEPLAY := [Option.ENCOUNTERS, Option.NOCLIP, Option.EXPERIENCE, Option.GOLD, Option.FAST_MARCH]
+const GAMEPLAY := [
+	Option.ENCOUNTERS, Option.NOCLIP, Option.EXPERIENCE, Option.GOLD, Option.FAST_MARCH, Option.ENEMY_AI
+]
 const MULTIPLIERS := [0, 1, 4, 8]
 
 
@@ -91,6 +94,8 @@ static func describe(field, option: int) -> Array:
 			return ["穿墙", _toggle(host.noclip)]
 		Option.FAST_MARCH:
 			return ["行军加速", _toggle(field.fast_march)]
+		Option.ENEMY_AI:
+			return ["敌方AI", "强化" if field.enhanced_ai else "原版"]
 		Option.EXPERIENCE:
 			return ["经验倍率", "×%d" % field.xp_mult]
 		Option.GOLD:
@@ -187,6 +192,9 @@ static func _adjust_preference(field, option: int, delta: int) -> void:
 			host.noclip = not host.noclip
 		Option.FAST_MARCH:
 			field.fast_march = not field.fast_march
+		Option.ENEMY_AI:
+			field.enhanced_ai = not field.enhanced_ai
+			field.fight.enhanced_ai = field.enhanced_ai
 		Option.EXPERIENCE:
 			field.xp_mult = _next_multiplier(field.xp_mult, delta)
 		Option.GOLD:
