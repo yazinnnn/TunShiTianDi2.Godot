@@ -29,3 +29,6 @@ fc2/
 .idea/
 Thumbs.db
 .DS_Store
+
+# CI Android 自签名密钥（见 tools/signing/README.md）
+!tools/signing/android-fork-release.p12

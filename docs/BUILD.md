@@ -102,6 +102,21 @@ python tools/build_windows.py --godot godot
 
 签名材料保存在当前用户的 `.android/TunShiTianDi2/` 中，口令由 Windows DPAPI 保护。请单独安全备份密钥，确保有可恢复的口令。不要将密钥或解密后的口令提交到仓库。自行构建的 APK 使用自己的签名，不能直接覆盖安装其他签名的同包名应用。
 
+## 多平台自动构建（fork 分支）
+
+本分支基于上游 `original-fc-ai`（1.0.6 原版AI版），在 `.github/workflows/` 中提供 6 个独立工作流，推送 `v*` tag 或手动 `workflow_dispatch` 触发。打包产物同时上传到 Actions artifact，tag 触发时附加到对应 GitHub Release。
+
+| 工作流 | 平台 | 脚本 / 产物 |
+| --- | --- | --- |
+| `windows.yml` | Windows x64 | `python3 tools/build_windows.py --godot godot` → `build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip` |
+| `macos.yml` | macOS（universal） | `godot --headless --path . --export-release "macOS" ...zip` → `build/吞食天地2-原版AI版-v*-macOS-universal.zip`（ad-hoc 签名） |
+| `linux-x86_64.yml` | Linux x86_64 | `tools/export_linux.sh x86_64 --versioned` + `tools/build_appimage.sh` → AppImage 和 zip（SSE2 基线模板，glibc 2.35） |
+| `linux-arm64.yml` | Linux arm64 | `tools/export_linux.sh arm64 --versioned` → zip（glibc 2.34） |
+| `portmaster.yml` | Linux arm64 掌机 | `tools/export_linux.sh arm64 --versioned` + `tools/linux/ports/build_portmaster.sh` → `build/TunShiTianDi2.zip` |
+| `android.yml` | Android arm64 | 安装 OpenJDK 17、Android SDK 与 Build Tools 36.1.0，运行 `tools/build_android.sh` → 已签名 APK 与 `.sha256` |
+
+Android 构建使用 `tools/signing/android-fork-release.p12` 自签名（与上游正式版签名不同，同包名覆盖安装前需先卸载旧版），详见 `tools/signing/README.md`。Linux/PortMaster 相关脚本见 `tools/linux/ports/README.md`。
+
 ## 文件校验
 
 用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名` 核对安装包。Windows 构建目录中附有资源校验 JSON，安卓构建目录中附有同名的 `.sha256` 文件。
