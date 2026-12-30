@@ -46,7 +46,7 @@ jobs:
           tag="$version"
           case "$version" in *.*.*) ;; *) tag="$version.0" ;; esac
           mkdir -p build/macos
-          out="build/吞食天地2-原版AI版-v${tag}-macOS-universal.zip"
+          out="build/TunShiTianDi2-OriginalAI-v${tag}-macOS-universal.zip"
           godot --headless --path . --export-release "macOS" "$out" > build/macos/export.log 2>&1 || {
             cat build/macos/export.log
             exit 1
@@ -62,8 +62,8 @@ jobs:
         with:
           name: macos-build
           path: |
-            build/吞食天地2-原版AI版-v*-macOS-universal.zip
-            build/吞食天地2-原版AI版-v*-macOS-universal.zip.sha256
+            build/TunShiTianDi2-OriginalAI-v*-macOS-universal.zip
+            build/TunShiTianDi2-OriginalAI-v*-macOS-universal.zip.sha256
           if-no-files-found: error
 
       - name: 上传到 GitHub Release（tag）
@@ -81,5 +81,5 @@ jobs:
             sleep 3
           done
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
-            build/吞食天地2-原版AI版-v*-macOS-universal.zip \
-            build/吞食天地2-原版AI版-v*-macOS-universal.zip.sha256 --clobber
+            build/TunShiTianDi2-OriginalAI-v*-macOS-universal.zip \
+            build/TunShiTianDi2-OriginalAI-v*-macOS-universal.zip.sha256 --clobber

@@ -108,8 +108,8 @@ python tools/build_windows.py --godot godot
 
 | 工作流 | 平台 | 脚本 / 产物 |
 | --- | --- | --- |
-| `windows.yml` | Windows x64 | `python3 tools/build_windows.py --godot godot` → `build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip` |
-| `macos.yml` | macOS（universal） | `godot --headless --path . --export-release "macOS" ...zip` → `build/吞食天地2-原版AI版-v*-macOS-universal.zip`（ad-hoc 签名） |
+| `windows.yml` | Windows x64 | `python3 tools/build_windows.py --godot godot` → `build/dist/TunShiTianDi2-OriginalAI-v*-Windows-x64.zip` |
+| `macos.yml` | macOS（universal） | `godot --headless --path . --export-release "macOS" ...zip` → `build/TunShiTianDi2-OriginalAI-v*-macOS-universal.zip`（ad-hoc 签名） |
 | `linux-x86_64.yml` | Linux x86_64 | `tools/export_linux.sh x86_64 --versioned` + `tools/build_appimage.sh` → AppImage 和 zip（SSE2 基线模板，glibc 2.35） |
 | `linux-arm64.yml` | Linux arm64 | `tools/export_linux.sh arm64 --versioned` → zip（glibc 2.34） |
 | `portmaster.yml` | Linux arm64 掌机 | `tools/export_linux.sh arm64 --versioned` + `tools/linux/ports/build_portmaster.sh` → `build/TunShiTianDi2.zip` |

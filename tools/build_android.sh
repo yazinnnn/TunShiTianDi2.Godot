@@ -32,7 +32,7 @@ for f in "$SIGNER" "$ALIGN" "$AAPT" "$KEYSTORE"; do
 done
 
 OUT="$ROOT/build/android"
-PACKAGE="吞食天地2-原版AI版-v${TAG}-Android-arm64.apk"
+PACKAGE="TunShiTianDi2-OriginalAI-v${TAG}-Android-arm64.apk"
 mkdir -p "$OUT"
 cd "$OUT"
 rm -f unsigned.apk aligned.apk signed.apk "$PACKAGE" "$PACKAGE.sha256" export.log verify.log badging.txt
