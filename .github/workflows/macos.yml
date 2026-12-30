@@ -1,0 +1,85 @@
+name: macOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  macos:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Godot 与导出模板（macOS）
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zip
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o godot.zip "${base}/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo install -m 755 "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          curl -fsSL -o templates.tpz "${base}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          templates="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$templates"
+          unzip -q -j templates.tpz "templates/macos.zip" "templates/version.txt" -d "$templates"
+          godot --version
+
+      - name: 导入资源
+        run: |
+          mkdir -p build && touch build/.gdignore
+          godot --headless --path . --import
+
+      - name: 导出 macOS universal 包
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^config\/version="\([0-9.]*\)".*/\1/p' project.godot | head -1)"
+          tag="$version"
+          case "$version" in *.*.*) ;; *) tag="$version.0" ;; esac
+          mkdir -p build/macos
+          out="build/吞食天地2-原版AI版-v${tag}-macOS-universal.zip"
+          godot --headless --path . --export-release "macOS" "$out" > build/macos/export.log 2>&1 || {
+            cat build/macos/export.log
+            exit 1
+          }
+          tail -n 20 build/macos/export.log
+          test -s "$out"
+          unzip -l "$out" | head -n 20
+          sha256sum "$out" > "$out.sha256"
+          ls -lh "$out" "$out.sha256"
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-build
+          path: |
+            build/吞食天地2-原版AI版-v*-macOS-universal.zip
+            build/吞食天地2-原版AI版-v*-macOS-universal.zip.sha256
+          if-no-files-found: error
+
+      - name: 上传到 GitHub Release（tag）
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          for i in $(seq 1 30); do
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then break; fi
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+              --title "吞食天地 II · 诸葛孔明传 原版AI版 $tag" \
+              --notes-file .github/release-notes.md 2>/dev/null || true
+            sleep 3
+          done
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
+            build/吞食天地2-原版AI版-v*-macOS-universal.zip \
+            build/吞食天地2-原版AI版-v*-macOS-universal.zip.sha256 --clobber
