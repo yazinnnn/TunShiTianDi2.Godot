@@ -573,8 +573,9 @@ func append_world_return(code: String):
 
 
 func _set_world_visible(on: bool) -> void:
+	# 只切换画布节点。map_shadows 是 SubViewport，没有 visible 属性，跳过它。
 	for node in [landscape, paper, air, depth, focus_input, map_shadows, fleet]:
-		if node != null and is_instance_valid(node):
+		if node is CanvasItem and is_instance_valid(node):
 			node.visible = on
 
 

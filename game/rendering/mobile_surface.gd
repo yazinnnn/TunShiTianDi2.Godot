@@ -25,11 +25,12 @@ var sample_step := Vector2.ONE
 var _source_pitch := 0.
 
 
-const MemoryMode = preload("res://game/state/memory_mode.gd")
-
-
+# 只对真正的手机/触屏设备启用分区渲染路径。低内存掌机（如 PortMaster）不需要
+# 16 纹理单元限制与低分辨率缓冲，强制启用反而在首次见到每种地形时编译一批
+# 着色器造成卡顿，并多一次离屏缓冲往返。低内存的内存节省由 memory_mode 的
+# 缓存上限（map_textures / map_library）承担，与渲染路径无关。
 static func enabled() -> bool:
-	return preload("res://game/ui/touch_layout.gd").phone_view() or MemoryMode.low_memory()
+	return preload("res://game/ui/touch_layout.gd").phone_view()
 
 
 # Windows 的 ANGLE 路径只有 16 个片元纹理单元。俯视图沿用同一套分区材质，
