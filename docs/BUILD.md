@@ -104,7 +104,7 @@ python tools/build_windows.py --godot godot
 
 ## 多平台自动构建（fork 分支）
 
-本分支基于上游 `original-fc-ai`（1.0.6 原版AI版），在 `.github/workflows/` 中提供 6 个独立工作流，推送 `v*` tag 或手动 `workflow_dispatch` 触发。打包产物同时上传到 Actions artifact，tag 触发时附加到对应 GitHub Release。
+本分支基于上游 `original-fc-ai`（1.1.1 原版AI版），在 `.github/workflows/` 中提供 6 个独立工作流，推送 `v*` tag 或手动 `workflow_dispatch` 触发。打包产物同时上传到 Actions artifact，tag 触发时附加到对应 GitHub Release。
 
 | 工作流 | 平台 | 脚本 / 产物 |
 | --- | --- | --- |
