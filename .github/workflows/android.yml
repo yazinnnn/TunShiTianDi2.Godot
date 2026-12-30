@@ -73,8 +73,8 @@ jobs:
         with:
           name: android-arm64-build
           path: |
-            build/android/吞食天地2-原版AI版-v*-Android-arm64.apk
-            build/android/吞食天地2-原版AI版-v*-Android-arm64.apk.sha256
+            build/android/TunShiTianDi2-OriginalAI-v*-Android-arm64.apk
+            build/android/TunShiTianDi2-OriginalAI-v*-Android-arm64.apk.sha256
           if-no-files-found: error
 
       - name: 上传到 GitHub Release（tag）
@@ -92,5 +92,5 @@ jobs:
             sleep 3
           done
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
-            build/android/吞食天地2-原版AI版-v*-Android-arm64.apk \
-            build/android/吞食天地2-原版AI版-v*-Android-arm64.apk.sha256 --clobber
+            build/android/TunShiTianDi2-OriginalAI-v*-Android-arm64.apk \
+            build/android/TunShiTianDi2-OriginalAI-v*-Android-arm64.apk.sha256 --clobber

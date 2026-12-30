@@ -41,18 +41,23 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/build_windows.py --godot godot
-          cd build/发布
-          zip_file="$(ls 吞食天地2-原版AI版-v*-Windows-x64.zip)"
-          sha256sum "$zip_file" > "$zip_file.sha256"
-          ls -lh "$zip_file" "$zip_file.sha256"
+          version="$(sed -n 's/^config\/version="\([0-9.]*\)".*/\1/p' project.godot | head -1)"
+          tag="$version"
+          case "$version" in *.*.*) ;; *) tag="$version.0" ;; esac
+          mkdir -p build/dist
+          src="$(ls build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip)"
+          out="build/dist/TunShiTianDi2-OriginalAI-v${tag}-Windows-x64.zip"
+          cp "$src" "$out"
+          (cd build/dist && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
+          ls -lh build/dist
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
         with:
           name: windows-x64-build
           path: |
-            build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip
-            build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip.sha256
+            build/dist/TunShiTianDi2-OriginalAI-v*-Windows-x64.zip
+            build/dist/TunShiTianDi2-OriginalAI-v*-Windows-x64.zip.sha256
           if-no-files-found: error
 
       - name: 上传到 GitHub Release（tag）
@@ -70,5 +75,5 @@ jobs:
             sleep 3
           done
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" \
-            build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip \
-            build/发布/吞食天地2-原版AI版-v*-Windows-x64.zip.sha256 --clobber
+            build/dist/TunShiTianDi2-OriginalAI-v*-Windows-x64.zip \
+            build/dist/TunShiTianDi2-OriginalAI-v*-Windows-x64.zip.sha256 --clobber
