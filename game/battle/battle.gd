@@ -12,6 +12,7 @@ var spell_target := {}
 var spell_reflections := 0
 var group_spell: Stratagems.Group
 const Names = preload("res://game/state/officer_names.gd")
+const EnemyAI = preload("res://game/battle/enemy_ai.gd")
 const JPCommands = preload("res://game/battle/jp_commands.gd")
 const FCRandom = preload("res://game/battle/fc_random.gd")
 const Patrol = preload("res://game/battle/field_patrol.gd")
@@ -19,12 +20,19 @@ const Progress = preload("res://game/story/story_progress.gd")
 const RANDOM_ENCOUNTER := -1
 var patrol_area: Dictionary = {}
 const CITY_TERRAIN := 6
-# 敌军固定按日版下令。原有核对开关只影响战报时序与北伐附加掉落。
+# 原有核对开关只影响战报时序与北伐附加掉落。
 var jp_orders := (
 	OS.has_feature("fc2_jp_rev1")
 	or "--jp-rev1" in OS.get_cmdline_user_args()
 	or OS.get_environment("FC2_BATTLE_RULES") == "jp-rev1"
 )
+# 敌军 AI：默认按 FC 日版指令，显式开启强化 AI 后非巡逻战改用评分式决策。
+var enhanced_ai := (
+	OS.has_feature("fc2_enhanced_ai")
+	or "--ai-enhanced" in OS.get_cmdline_user_args()
+	or OS.get_environment("FC2_ENEMY_AI") == "enhanced"
+)
+var enemy_squad: EnemyAI.Squad
 var army: Army
 var rules: Dictionary
 var jp: Dictionary = Army.integers(preload("res://data/battle/jp_battle.json").data.duplicate(true))
@@ -181,6 +189,12 @@ func _reset_battle(party: Army, group: int, land: int) -> void:
 	showing_expiry = false
 	army = party
 	fixed = group
+	# 默认全部按原卡下令；开启强化 AI 后只有非巡逻队的战斗使用协同决策。
+	enemy_squad = (
+		EnemyAI.Squad.new(army.rng.state)
+		if enhanced_ai and not jp_orders and group != RANDOM_ENCOUNTER
+		else null
+	)
 	# $9535 → $C1B0 把当时可行动的队首写入 $4C，$F6 在整场战斗中一直读取同一人。
 	opening_name = army.speaker_name()
 	army.state.flags.erase("fushui_lead")
@@ -399,6 +413,8 @@ func set_form(side: int, form: int, gate := 0, expiry := false, caster := -1):
 		state.until = round_no + jp.veil[rand(16)] - 1
 	if side == 0:
 		army.state.form = form
+		if enemy_squad:
+			enemy_squad.reset_probes()
 
 
 # $9E33、$9E71。五人才能布阵，维持已有阵形时另判。
@@ -429,7 +445,16 @@ func enough_members(spell_id: int, count: int) -> bool:
 
 # 白马坡的伏将优先攻击颜良、文丑，仍由 strike 判定命中、会心和伤害。
 func opponent(enemy: Dictionary) -> Dictionary:
-	return JPCommands.choose(self, enemy)
+	if enemy_squad == null:
+		return JPCommands.choose(self, enemy)
+	if enemy.id == 14:
+		var guest: Dictionary = {}
+		for target in live(0):
+			if target.id in [32, 33]:
+				guest = target
+		if not guest.is_empty():
+			return choice("hit", guest)
+	return EnemyAI.new().choose(self, enemy)
 
 
 # $28:9669–9717。战役临时值覆盖的是结算用的工作区，装备和编成所的数值不回写。
@@ -494,9 +519,9 @@ func turn(enemy_only := false):
 			if (skip_enemy and side == 1) or (enemy_only and side == 0):
 				continue
 			var command: Dictionary
-			# 原卡 $9A30 在排队时选好敌军指令和目标，同时扣除谋略点。
+			# 原卡 $9A30 在排队时锁定指令并扣谋略。强化 AI 的敌军轮到自己时再选。
 			if side == 1:
-				command = opponent(fighter)
+				command = choice("enemy") if enemy_squad else opponent(fighter)
 			elif plans.has(fighter.slot):
 				command = plans[fighter.slot]
 			else:
@@ -1358,6 +1383,9 @@ func _execute_order(event: Dictionary) -> bool:
 		playback.restrained(self, 0)
 		message = fighter.title + " 受计策影响，无法行动"
 		return true
+	elif command.action == "enemy":
+		command = opponent(fighter)
+		target = command.target
 	var can_retarget: bool = (
 		command.action == "hit" or (command.action == "item" and command.k in [0x58, 0x5b])
 	)
@@ -1365,6 +1393,11 @@ func _execute_order(event: Dictionary) -> bool:
 		target = next_target(target)
 	victim = target
 	_perform_action(fighter, target, command)
+	if enemy_squad and not continuing:
+		if fighter.side == 0:
+			enemy_squad.observe_player(fighter, command, target, changes)
+		elif target.get("side", -1) == 0 and not target.get("all", false):
+			enemy_squad.observe(self, command, target)
 	_check_defeat()
 	return true
 

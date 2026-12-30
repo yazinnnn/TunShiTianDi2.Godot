@@ -38,7 +38,7 @@ godot --headless --path . --script res://tools/battle/check_battle_modifiers.gd
 
 ## 原版AI版
 
-默认启动即使用 FC 日版的敌军指令。核对敌方出招无需附加参数。`--jp-rev1` 还会切换战报时序和北伐掉落规则，测试实际发行设置时请省略。
+默认启动即使用 FC 日版的敌军指令；设置 → 游戏辅助 → 敌方AI 可在「原版 / 强化」之间切换，默认「原版」。核对敌方出招无需附加参数。`--jp-rev1` 还会切换战报时序和北伐掉落规则，测试实际发行设置时请省略。
 
 `check_chapter_four.gd` 覆盖赤壁会审、江夏出城、战败重试与旧档切换。`check_ending.gd` 验证在洛阳结束主线，通关档读入后不再出现出征选项。
 

@@ -459,7 +459,7 @@ func run():
 	key(KEY_X)
 	choose(7)
 	choose(2)
-	check(field.current.rows == [12, 13, 14, 15, field.Options.Option.FAST_MARCH], "assist rows")
+	check(field.current.rows == [12, 13, 14, 15, field.Options.Option.FAST_MARCH, field.Options.Option.ENEMY_AI], "assist rows")
 	check(field.option(field.Options.Option.FAST_MARCH) == ["行军加速", "关闭"], "manual march defaults to normal")
 	check(field.option(14) == ["经验倍率", "×1"] and field.option(15) == ["金钱倍率", "×1"], "mult default")
 	for rate in [4, 8, 0, 1]:
